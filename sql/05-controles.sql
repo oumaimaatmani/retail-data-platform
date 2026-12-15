@@ -1,0 +1,18 @@
+SELECT 'staging.commandes' AS table_name,COUNT(*) AS volume FROM staging.commandes;
+SELECT 'staging.lignes_commandes' AS table_name,COUNT(*) AS volume FROM staging.lignes_commandes;
+SELECT 'staging.clients' AS table_name,COUNT(*) AS volume FROM staging.clients;
+SELECT 'staging.produits' AS table_name,COUNT(*) AS volume FROM staging.produits;
+SELECT 'staging.magasins' AS table_name,COUNT(*) AS volume FROM staging.magasins;
+SELECT 'warehouse.dim_date' AS table_name,COUNT(*) AS volume FROM warehouse.dim_date;
+SELECT 'warehouse.dim_client' AS table_name,COUNT(*) AS volume FROM warehouse.dim_client;
+SELECT 'warehouse.dim_produit' AS table_name,COUNT(*) AS volume FROM warehouse.dim_produit;
+SELECT 'warehouse.dim_magasin' AS table_name,COUNT(*) AS volume FROM warehouse.dim_magasin;
+SELECT 'warehouse.fact_ventes' AS table_name,COUNT(*) AS volume FROM warehouse.fact_ventes;
+SELECT (SELECT COUNT(*) FROM staging.lignes_commandes) AS source,(SELECT COUNT(*) FROM warehouse.fact_ventes) AS cible;
+SELECT COUNT(*) AS incoherences FROM warehouse.fact_ventes WHERE chiffre_affaires-cout_total<>marge;
+SELECT * FROM serving.kpi_global LIMIT 10;
+SELECT * FROM serving.ventes_mensuelles LIMIT 10;
+SELECT * FROM serving.ventes_par_region LIMIT 10;
+SELECT * FROM serving.ventes_par_categorie LIMIT 10;
+SELECT * FROM serving.top_produits LIMIT 10;
+SELECT * FROM serving.performance_magasins LIMIT 10;
