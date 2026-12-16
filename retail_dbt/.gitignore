@@ -1,0 +1,9 @@
+.venv/
+venv/
+__pycache__/
+.env
+profiles.yml
+retail_dbt/target/
+retail_dbt/logs/
+retail_dbt/dbt_packages/
+datalake/
