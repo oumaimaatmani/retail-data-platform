@@ -156,3 +156,5 @@ GROUP BY ROLLUP (
     d.mois
 )
 ORDER BY d.annee, d.trimestre, d.mois;
+
+SELECT * FROM serving.kpi_global;

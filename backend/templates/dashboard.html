@@ -1,0 +1,748 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>RetailMarket | Dashboard</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f3f6f7;
+            color: #18323f;
+        }
+
+        header {
+            background: #102e39;
+            color: white;
+            padding: 22px 4%;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        header span {
+            color: #71e1c4;
+        }
+
+        main {
+            width: 94%;
+            max-width: 1400px;
+            margin: 30px auto;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 30px;
+        }
+
+        h2 {
+            font-size: 18px;
+            margin-top: 0;
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        select, button {
+            padding: 12px 16px;
+            border: 1px solid #d5dfe2;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        select {
+            background: white;
+            color: #18323f;
+        }
+
+        button {
+            background: #096c62;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #07574f;
+        }
+
+        button:disabled,
+        select:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        .kpis {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+            margin: 25px 0;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border: 1px solid #e1e8eb;
+            border-radius: 14px;
+            min-width: 0;
+        }
+
+        .kpi-label {
+            color: #647782;
+            font-size: 14px;
+        }
+
+        .kpi-value {
+            display: block;
+            margin-top: 12px;
+            font-size: clamp(20px, 2vw, 28px);
+            font-weight: bold;
+            letter-spacing: -0.5px;
+        }
+
+        .primary {
+            background: #096c62;
+            color: white;
+        }
+
+        .primary .kpi-label {
+            color: #c9f1e8;
+        }
+
+        .charts {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        .chart-large {
+            height: 420px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            white-space: nowrap;
+        }
+
+        th, td {
+            padding: 14px;
+            border-bottom: 1px solid #e8edef;
+            text-align: left;
+        }
+
+        th {
+            background: #edf3f4;
+            color: #405964;
+            font-size: 13px;
+        }
+
+        td:nth-last-child(-n+2),
+        th:nth-last-child(-n+2) {
+            text-align: right;
+        }
+
+        tbody tr:hover {
+            background: #effaf7;
+        }
+
+        #status {
+            font-size: 13px;
+            color: #647782;
+            margin: 15px 0;
+        }
+
+        #status.error {
+            color: #b42318;
+        }
+
+        @media (max-width: 1100px) {
+            .kpis {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 750px) {
+            .charts {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .kpis {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    Retail<span>Market</span>
+</header>
+
+<main>
+
+    <!-- Filtres et actualisation -->
+
+    <div class="toolbar">
+
+        <h1>Performance des ventes</h1>
+
+        <div class="controls">
+
+            <label for="region">Région</label>
+
+            <select id="region">
+                <option value="">Toutes les régions</option>
+            </select>
+
+            <button id="refresh">
+                Actualiser
+            </button>
+
+        </div>
+
+    </div>
+
+    <p id="status" role="status"></p>
+
+    <div id="results" hidden>
+
+        <!-- Quatre indicateurs principaux -->
+
+        <div class="kpis">
+
+            <div class="card primary">
+                <span class="kpi-label">
+                    Chiffre d'affaires
+                </span>
+                <span id="ca" class="kpi-value">--</span>
+            </div>
+
+            <div class="card">
+                <span class="kpi-label">
+                    Marge totale
+                </span>
+                <span id="marge" class="kpi-value">--</span>
+            </div>
+
+            <div class="card">
+                <span class="kpi-label">
+                    Nombre de commandes
+                </span>
+                <span id="commandes" class="kpi-value">--</span>
+            </div>
+
+            <div class="card">
+                <span class="kpi-label">
+                    Panier moyen
+                </span>
+                <span id="panier" class="kpi-value">--</span>
+            </div>
+
+        </div>
+
+        <!-- Quatre graphiques -->
+
+        <div class="charts">
+
+            <section class="card">
+                <h2>Chiffre d'affaires par catégorie</h2>
+
+                <div class="chart-container">
+                    <canvas id="categories"></canvas>
+                </div>
+            </section>
+
+            <section class="card">
+                <h2>Répartition du CA par région</h2>
+
+                <div class="chart-container">
+                    <canvas id="regions"></canvas>
+                </div>
+            </section>
+
+            <section class="card">
+                <h2>Top 10 des produits par quantité vendue</h2>
+
+                <div class="chart-container chart-large">
+                    <canvas id="produits"></canvas>
+                </div>
+            </section>
+
+            <section class="card">
+                <h2>Chiffre d'affaires par magasin</h2>
+
+                <div class="chart-container chart-large">
+                    <canvas id="magasins"></canvas>
+                </div>
+            </section>
+
+        </div>
+
+        <!-- Tableau des magasins -->
+
+        <section class="card">
+
+            <h2 id="titre-table">
+                Performance détaillée des magasins
+            </h2>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Identifiant</th>
+                            <th>Magasin</th>
+                            <th>Ville</th>
+                            <th>Région</th>
+                            <th>Chiffre d'affaires</th>
+                            <th>Marge</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="table-magasins"></tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</main>
+
+<script>
+
+    // ========================================
+    // 1. FORMATAGE ET CONFIGURATION
+    // ========================================
+
+    const element = id => document.getElementById(id);
+
+    const couleurs = [
+        "#098474",
+        "#4264b4",
+        "#ec9851",
+        "#8876ba",
+        "#45a7bf",
+        "#b85879"
+    ];
+
+    const graphiques = [];
+
+    function euro(valeur) {
+
+        if (valeur == null) return "--";
+
+        return Number(valeur).toLocaleString("fr-FR", {
+            style: "currency",
+            currency: "EUR"
+        });
+    }
+
+    function entier(valeur) {
+
+        return Number(valeur).toLocaleString("fr-FR");
+
+    }
+
+
+    // ========================================
+    // 2. CONSOMMATION DE L'API REST
+    // ========================================
+
+    async function getData(url) {
+
+        const response = await fetch(url, {
+            cache: "no-store"
+        });
+
+        if (!response.ok) {
+
+            throw new Error(
+                "Erreur HTTP " + response.status +
+                " sur " + url
+            );
+
+        }
+
+        return response.json();
+    }
+
+
+    // ========================================
+    // 3. AFFICHAGE DES KPI
+    // ========================================
+
+    function afficherKPI(kpi) {
+
+        element("ca").textContent =
+            euro(kpi.chiffre_affaires);
+
+        element("marge").textContent =
+            euro(kpi.marge_totale);
+
+        element("commandes").textContent =
+            entier(kpi.nombre_commandes);
+
+        element("panier").textContent =
+            euro(kpi.panier_moyen);
+    }
+
+
+    // ========================================
+    // 4. CREATION DES GRAPHIQUES CHART.JS
+    // ========================================
+
+    function graphique(id, data, label, value, type = "bar") {
+
+        const anneau = type === "doughnut";
+
+        const quantite = value === "quantite_vendue";
+
+        const options = {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            plugins: {
+
+                legend: {
+                    display: anneau,
+                    position: "bottom"
+                },
+
+                tooltip: {
+                    callbacks: {
+                        label: contexte => quantite
+                            ? entier(contexte.raw) + " unités"
+                            : euro(contexte.raw)
+                    }
+                }
+            }
+        };
+
+        if (!anneau) {
+
+            options.indexAxis = "y";
+
+            options.scales = {
+
+                x: {
+                    beginAtZero: true,
+                    ticks: {
+                        maxTicksLimit: 5,
+                        callback: valeur =>
+                            Number(valeur).toLocaleString(
+                                "fr-FR",
+                                { notation: "compact" }
+                            ) + (quantite ? "" : " €")
+                    }
+                },
+
+                y: {
+                    grid: {
+                        display: false
+                    },
+                    ticks: {
+                        autoSkip: false,
+                        font: {
+                            size: 11
+                        }
+                    }
+                }
+            };
+        }
+
+        const chart = new Chart(element(id), {
+
+            type: type,
+
+            data: {
+
+                labels: data.map(ligne => ligne[label]),
+
+                datasets: [{
+
+                    label: quantite
+                        ? "Quantité vendue"
+                        : "Chiffre d'affaires",
+
+                    data: data.map(
+                        ligne => Number(ligne[value])
+                    ),
+
+                    backgroundColor: anneau
+                        ? couleurs
+                        : (quantite ? "#4264b4" : "#098474"),
+
+                    borderRadius: 4,
+
+                    maxBarThickness: 30
+                }]
+            },
+
+            options: options
+        });
+
+        graphiques.push(chart);
+    }
+
+
+    // ========================================
+    // 5. TABLEAU DES MAGASINS
+    // ========================================
+
+    function afficherMagasins(magasins) {
+
+        const tbody = element("table-magasins");
+
+        tbody.replaceChildren();
+
+        element("titre-table").textContent =
+            "Performance détaillée des magasins (" +
+            magasins.length + ")";
+
+        for (const magasin of magasins) {
+
+            const ligne = tbody.insertRow();
+
+            const valeurs = [
+
+                magasin.magasin_id,
+                magasin.nom,
+                magasin.ville,
+                magasin.region,
+                euro(magasin.ca_total),
+                euro(magasin.marge)
+
+            ];
+
+            for (const valeur of valeurs) {
+
+                ligne.insertCell().textContent = valeur;
+
+            }
+        }
+    }
+
+
+    // ========================================
+    // 6. FILTRE REGION
+    // ========================================
+
+    function remplirRegions(regions, selection) {
+
+        const select = element("region");
+
+        select.replaceChildren(
+            new Option("Toutes les régions", "")
+        );
+
+        for (const region of regions) {
+
+            select.add(
+                new Option(region.region, region.region)
+            );
+
+        }
+
+        select.value = selection;
+    }
+
+
+    // ========================================
+    // 7. CHARGEMENT ET ACTUALISATION
+    // ========================================
+
+    async function chargerDashboard() {
+
+        const select = element("region");
+        const bouton = element("refresh");
+        const status = element("status");
+
+        const selection = select.value;
+
+        select.disabled = true;
+        bouton.disabled = true;
+
+        status.className = "";
+        status.textContent = "Chargement des données...";
+
+        element("results").hidden = true;
+
+        try {
+
+            if (typeof Chart === "undefined") {
+
+                throw new Error(
+                    "Chart.js indisponible. Vérifiez Internet."
+                );
+
+            }
+
+            // Construire le paramètre de filtrage
+            const filtre = selection
+                ? "?" + new URLSearchParams({
+                    region: selection
+                })
+                : "";
+
+            // Charger les endpoints en parallèle
+            const [
+                kpi,
+                categories,
+                regions,
+                produits,
+                magasins
+            ] = await Promise.all([
+
+                getData("/api/kpi" + filtre),
+
+                getData("/api/ventes/categories" + filtre),
+
+                getData("/api/ventes/regions"),
+
+                getData("/api/produits/top" + filtre),
+
+                getData("/api/magasins/performance" + filtre)
+
+            ]);
+
+            remplirRegions(regions, selection);
+
+            if (!Number(kpi.nombre_commandes)) {
+
+                throw new Error(
+                    "Aucune vente pour cette sélection."
+                );
+
+            }
+
+            afficherKPI(kpi);
+            afficherMagasins(magasins);
+
+            // Supprimer les anciennes instances Chart.js
+            graphiques.splice(0).forEach(
+                chart => chart.destroy()
+            );
+
+            element("results").hidden = false;
+
+            // Limiter le graphique régional à la sélection
+            const regionsFiltrees = regions.filter(
+                r => !selection || r.region === selection
+            );
+
+            graphique(
+                "categories",
+                categories,
+                "categorie",
+                "ca_total"
+            );
+
+            graphique(
+                "regions",
+                regionsFiltrees,
+                "region",
+                "ca_total",
+                "doughnut"
+            );
+
+            graphique(
+                "produits",
+                produits,
+                "nom",
+                "quantite_vendue"
+            );
+
+            graphique(
+                "magasins",
+                magasins,
+                "nom",
+                "ca_total"
+            );
+
+            status.textContent =
+                "Dernière actualisation à " +
+                new Date().toLocaleTimeString("fr-FR");
+
+        } catch (erreur) {
+
+            element("results").hidden = true;
+
+            status.className = "error";
+
+            status.textContent =
+                "Affichage impossible : " + erreur.message;
+
+        } finally {
+
+            select.disabled = false;
+            bouton.disabled = false;
+
+        }
+    }
+
+
+    // ========================================
+    // 8. EVENEMENTS
+    // ========================================
+
+    element("region").addEventListener(
+        "change",
+        chargerDashboard
+    );
+
+    element("refresh").addEventListener(
+        "click",
+        chargerDashboard
+    );
+
+    // Chargement initial
+    chargerDashboard();
+
+</script>
+
+</body>
+</html>

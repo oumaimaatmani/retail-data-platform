@@ -1,9 +1,25 @@
-.venv/
-.venvDW/
+# Environnements Python
+.venv*/
 venv/
 __pycache__/
 *.pyc
+
+# Configuration personnelle
 .env
-.vscode/
-.idea/
+.env.*
+!.env.example
+profiles.yml
+
+# Fichiers générés par dbt
+retail_dbt/target/
+retail_dbt/logs/
+retail_dbt/dbt_packages/
+
+# Fichiers générés par Spark
+datalake/bronze/
+datalake/silver/
+datalake/gold/
+datalake/comparaison/
+
+# Fichiers temporaires
 *.log
